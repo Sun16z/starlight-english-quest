@@ -1,6 +1,6 @@
 export type CharacterId = 'kuro' | 'stella';
 
-export type GameMode = 'home' | 'live' | 'warmup' | 'cafe' | 'kart' | 'garage';
+export type GameMode = 'home' | 'chatgpt' | 'live' | 'warmup' | 'cafe' | 'kart' | 'garage';
 
 export type LiveSceneMode = 'collab' | 'cafe' | 'kart';
 

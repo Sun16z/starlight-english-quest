@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Sparkles, Volume2, Coffee, Play, Phone } from 'lucide-react';
+import { ShieldCheck, Sparkles, Volume2, Coffee, Play, MessageCircleHeart } from 'lucide-react';
 import type {
   AppSettings,
   CharacterId,
@@ -9,9 +9,11 @@ import type {
   PraiseRecord,
 } from './types';
 import { CHARACTERS, GARAGE_ITEMS, WED_FRI_SESSION_STAGES } from './data/curriculum';
+import { CHATGPT_LESSONS } from './data/chatgptCurriculum';
 import { ensureAudioUnlocked, sfx, stopCurrentSpeech } from './utils/audio';
 import { fetchServerHealth, speakCharacterLine, type ServerHealth } from './utils/aiClient';
 import { Starfield } from './components/Starfield';
+import { ChatGptLessonBoard } from './components/ChatGptLessonBoard';
 import { LiveVoiceRoom } from './components/LiveVoiceRoom';
 import { WarmupMode } from './components/WarmupMode';
 import { CafeMode } from './components/CafeMode';
@@ -27,6 +29,7 @@ const STORAGE_KEYS = {
   records: 'seq_records_v1',
   settings: 'seq_settings_v1',
   stages: 'seq_stages_v1',
+  lessons: 'seq_chatgpt_lessons_v1',
 };
 
 function loadJson<T>(key: string, fallback: T): T {
@@ -49,6 +52,12 @@ export default function App() {
   const [records, setRecords] = useState<PraiseRecord[]>(() => loadJson(STORAGE_KEYS.records, []));
   const [completedStageIds, setCompletedStageIds] = useState<string[]>(() =>
     loadJson(STORAGE_KEYS.stages, [])
+  );
+  const [completedLessonIds, setCompletedLessonIds] = useState<string[]>(() =>
+    loadJson(STORAGE_KEYS.lessons, [])
+  );
+  const [breakDrawingPrompt, setBreakDrawingPrompt] = useState<string>(
+    '拿紙和彩色筆畫一個妳最想送給庫洛咪咪或星光公主的「魔法甜點」或「酷萌賽車」，等一下回來用 2 個英文單字介紹它！'
   );
   const [settings, setSettings] = useState<AppSettings>(() => {
     const saved = loadJson<Partial<AppSettings>>(STORAGE_KEYS.settings, {});
@@ -85,6 +94,7 @@ export default function App() {
   useEffect(() => localStorage.setItem(STORAGE_KEYS.records, JSON.stringify(records.slice(-100))), [records]);
   useEffect(() => localStorage.setItem(STORAGE_KEYS.settings, JSON.stringify(settings)), [settings]);
   useEffect(() => localStorage.setItem(STORAGE_KEYS.stages, JSON.stringify(completedStageIds)), [completedStageIds]);
+  useEffect(() => localStorage.setItem(STORAGE_KEYS.lessons, JSON.stringify(completedLessonIds)), [completedLessonIds]);
 
   // Countdown timer for the 15-minute screen-off eye-rest drawing break
   useEffect(() => {
@@ -213,35 +223,45 @@ export default function App() {
       <main className="relative z-10">
         {mode === 'home' && (
           <div className="max-w-6xl mx-auto px-4 py-5 md:py-7 space-y-6">
-            {/* First-time Cloud Setup Banner if running on GitHub Pages without API Key yet */}
-            {healthChecked && !serverHealth?.hasServerApiKey && !settings.customApiKey.trim() && !settings.demoMode && (
+            {/* #1 Hero Card: 100% Free ChatGPT Bilingual Collaboration Course (Zero API Cost!) */}
+            <section className="rounded-[2rem] p-5 md:p-7 bg-gradient-to-r from-emerald-500/35 via-teal-500/35 to-purple-600/45 border-3 border-teal-200/80 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-5">
+              <div className="space-y-2 text-center md:text-left">
+                <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-emerald-300 text-slate-950 font-black text-xs md:text-sm">
+                  💯 完全免費免收費 API · 搭配 iPad 原生 ChatGPT 語音最自然！
+                </span>
+                <h2 className="text-2xl md:text-4xl font-black text-white leading-tight">
+                  ChatGPT 中英雙語協作課程板（4 週 8 堂課）
+                </h2>
+                <p className="text-sm md:text-base text-teal-50 font-medium max-w-2xl">
+                  左邊開 iPad 的 ChatGPT 語音用「中文引導＋英文開口＋滿滿誇獎」，右邊開這裡一鍵複製今日課表、看大單字卡、親手變甜點＆加速星光賽車領星星！
+                </p>
+                <p className="text-xs font-extrabold text-yellow-200">
+                  🏅 目前探險進度：已完成 {completedLessonIds.length} / {CHATGPT_LESSONS.length} 堂課
+                </p>
+              </div>
               <button
                 type="button"
-                onClick={() => setParentOpen(true)}
-                className="w-full text-left rounded-2xl px-4 py-3 bg-gradient-to-r from-amber-500/30 via-pink-500/30 to-purple-500/30 border-2 border-yellow-300/60 flex flex-wrap items-center justify-between gap-2 cursor-pointer hover:brightness-110 transition"
+                onClick={() => handleEnterMode('chatgpt')}
+                className="shrink-0 flex items-center gap-2.5 px-7 py-4 rounded-2xl bg-gradient-to-r from-yellow-300 via-pink-400 to-purple-500 text-purple-950 font-black text-lg md:text-xl shadow-2xl hover:scale-105 active:scale-95 transition cursor-pointer"
               >
-                <span className="text-sm font-extrabold text-yellow-100">
-                  🔑 首次在 iPad 開啟雲端版：請爸媽點右上角「家長戰報」（密碼 15）貼入 Gemini API Key 一次即可永久解鎖 AI 真人語音聊天！（現在也可直接免費試玩示範模式）
-                </span>
-                <span className="px-3 py-1 rounded-full bg-yellow-300 text-purple-950 font-black text-xs shrink-0">
-                  前往貼上金鑰 →
-                </span>
+                <MessageCircleHeart className="w-6 h-6" />
+                進入 8 堂課協作板 ✨
               </button>
-            )}
+            </section>
 
-            {/* Hero Banner: Choose Your Bestie Partner */}
+            {/* Choose Your Bestie Partner */}
             <section className="glass-panel rounded-[2rem] p-5 md:p-6 shadow-2xl">
               <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
                 <div>
                   <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-pink-500/30 border border-pink-300/50 text-pink-100 font-bold text-xs md:text-sm mb-2">
                     <Sparkles className="w-4 h-4" /> 歡迎回來，{settings.childName || 'Little Star'}！
                   </span>
-                  <h2 className="text-2xl md:text-3xl font-black text-white">
-                    今天想選哪一位好夥伴陪妳講英文？
+                  <h2 className="text-xl md:text-2xl font-black text-white">
+                    今天想選哪一位好夥伴陪妳上課？
                   </h2>
                 </div>
                 <div className="text-xs md:text-sm font-bold text-teal-200 bg-teal-500/20 border border-teal-300/40 px-4 py-2 rounded-2xl">
-                  💡 點一下角色頭像，聽她們用英文跟妳打招呼！
+                  🎀 存星星幣可以去改裝屋買蝴蝶結和公主皇冠！
                 </div>
               </div>
 
@@ -279,7 +299,7 @@ export default function App() {
                         <p className="text-xs md:text-sm font-bold text-pink-200">{c.englishName}</p>
                         <p className="text-xs md:text-sm text-purple-100 mt-1">{c.tagline}</p>
                         <span className="inline-flex items-center gap-1 text-xs font-bold text-yellow-200 mt-2">
-                          <Volume2 className="w-3.5 h-3.5" /> 點擊聽聲音打招呼
+                          <Volume2 className="w-3.5 h-3.5" /> 點擊打招呼
                         </span>
                       </div>
                     </button>
@@ -288,131 +308,13 @@ export default function App() {
               </div>
             </section>
 
-            {/* Flagship Live Voice Collaboration Hero Card (ChatGPT-Voice Style!) */}
-            <section className="rounded-[2rem] p-5 md:p-6 bg-gradient-to-r from-teal-500/35 via-purple-600/45 to-pink-500/40 border-3 border-teal-200/70 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
-              <div className="space-y-1.5 text-center md:text-left">
-                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-300 text-slate-950 font-black text-xs">
-                  📞 全新升級 · 像 ChatGPT 進階語音一樣自然聊天！
-                </span>
-                <h3 className="text-2xl md:text-3xl font-black text-white">
-                  星光即時語音協作通話（免一直按按鈕！）
-                </h3>
-                <p className="text-sm md:text-base text-purple-100 font-medium">
-                  自然溫柔真人大姊姊聲線・即時秒回雙向聊・一邊聊天一邊變出甜點或衝刺銀河賽車！
-                </p>
-              </div>
-              <div className="flex flex-wrap justify-center md:justify-end gap-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLiveScene('collab');
-                    handleEnterMode('live');
-                  }}
-                  className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-black text-base shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer"
-                >
-                  <Phone className="w-5 h-5" />
-                  自由聊＆編故事 ✨
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLiveScene('cafe');
-                    handleEnterMode('live');
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl bg-pink-500/80 hover:bg-pink-500 border border-pink-200/70 text-white font-black text-sm md:text-base shadow-lg active:scale-95 transition cursor-pointer"
-                >
-                  🧁 甜點屋通話
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLiveScene('kart');
-                    handleEnterMode('live');
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl bg-indigo-500/80 hover:bg-indigo-500 border border-teal-200/70 text-white font-black text-sm md:text-base shadow-lg active:scale-95 transition cursor-pointer"
-                >
-                  🏎️ 賽車通話
-                </button>
-              </div>
-            </section>
-
-            {/* 4 Big iPad Game Mode Cards */}
-            <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
-              {/* Mode 1: Warm-up */}
-              <button
-                type="button"
-                onClick={() => handleEnterMode('warmup')}
-                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-purple-300/50 bg-gradient-to-br from-violet-600/80 via-purple-600/75 to-fuchsia-600/80 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[185px] flex flex-col justify-between"
-              >
-                <div className="flex items-start justify-between">
-                  <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
-                    第一步 · 暖身最輕鬆
-                  </span>
-                  <span className="text-5xl group-hover:scale-110 transition">🎤</span>
-                </div>
-                <div>
-                  <h3 className="text-2xl md:text-3xl font-black text-white">單字魔法暖身</h3>
-                  <p className="text-sm md:text-base text-purple-100 font-medium mt-1">
-                    聽發音、學甜點與賽車魔法字，唸出來馬上收集星星！
-                  </p>
-                </div>
-              </button>
-
-              {/* Mode 2: Kuro's Magic Café */}
-              <button
-                type="button"
-                onClick={() => handleEnterMode('cafe')}
-                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-pink-300/60 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[185px] flex flex-col justify-between"
-              >
-                <div
-                  className="absolute inset-0 bg-cover bg-center opacity-50 group-hover:scale-105 transition duration-500"
-                  style={{ backgroundImage: 'url(./art/cafe-bg.jpg)' }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-purple-950/90 via-pink-900/55 to-purple-900/40" />
-                <div className="relative z-10 flex items-start justify-between">
-                  <span className="px-3 py-1 rounded-full bg-pink-500/70 text-xs font-extrabold">
-                    超人氣 · AI 語音對話
-                  </span>
-                  <span className="text-5xl group-hover:scale-110 transition">🧁</span>
-                </div>
-                <div className="relative z-10">
-                  <h3 className="text-2xl md:text-3xl font-black text-white">庫洛咪咪甜點屋</h3>
-                  <p className="text-sm md:text-base text-pink-100 font-medium mt-1">
-                    開口用英文點杯子蛋糕和珍奶，說什麼就變出什麼甜點！
-                  </p>
-                </div>
-              </button>
-
-              {/* Mode 3: Stella's Starlight Kart */}
-              <button
-                type="button"
-                onClick={() => handleEnterMode('kart')}
-                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-teal-300/60 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[185px] flex flex-col justify-between"
-              >
-                <div
-                  className="absolute inset-0 bg-cover bg-center opacity-55 group-hover:scale-105 transition duration-500"
-                  style={{ backgroundImage: 'url(./art/galaxy-track-bg.jpg)' }}
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/90 via-indigo-900/55 to-teal-900/35" />
-                <div className="relative z-10 flex items-start justify-between">
-                  <span className="px-3 py-1 rounded-full bg-teal-500/75 text-xs font-extrabold">
-                    超刺激 · 喊英文加速！
-                  </span>
-                  <span className="text-5xl group-hover:scale-110 transition">🏎️</span>
-                </div>
-                <div className="relative z-10">
-                  <h3 className="text-2xl md:text-3xl font-black text-white">星光公主賽車衝刺</h3>
-                  <p className="text-sm md:text-base text-teal-100 font-medium mt-1">
-                    在彩虹星道唸出英文咒語觸發渦輪加速，搶下第一名獎盃！
-                  </p>
-                </div>
-              </button>
-
-              {/* Mode 4: Star Garage */}
+            {/* Secondary Fun Rooms (100% Free Offline / Toy Modes) */}
+            <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+              {/* Star Garage */}
               <button
                 type="button"
                 onClick={() => handleEnterMode('garage')}
-                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-yellow-300/55 bg-gradient-to-br from-amber-500/70 via-pink-500/75 to-purple-600/80 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[185px] flex flex-col justify-between"
+                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-yellow-300/60 bg-gradient-to-br from-amber-500/70 via-pink-500/75 to-purple-600/80 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[170px] flex flex-col justify-between"
               >
                 <div className="flex items-start justify-between">
                   <span className="px-3 py-1 rounded-full bg-yellow-300 text-purple-950 text-xs font-black">
@@ -421,9 +323,54 @@ export default function App() {
                   <span className="text-5xl group-hover:scale-110 transition">🎀</span>
                 </div>
                 <div>
-                  <h3 className="text-2xl md:text-3xl font-black text-white">星光改裝屋＆貼紙</h3>
-                  <p className="text-sm md:text-base text-yellow-100 font-medium mt-1">
-                    用星星幣幫星光賽車買蝴蝶結尾翼、公主皇冠和星星夥伴！
+                  <h3 className="text-2xl font-black text-white">星光改裝屋＆貼紙</h3>
+                  <p className="text-sm text-yellow-100 font-medium mt-1">
+                    花上課賺到的星星幣買庫洛紫蝴蝶結尾翼、公主皇冠和星星夥伴！
+                  </p>
+                </div>
+              </button>
+
+              {/* Vocab Flashcards */}
+              <button
+                type="button"
+                onClick={() => handleEnterMode('warmup')}
+                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-purple-300/50 bg-gradient-to-br from-violet-600/80 via-purple-600/75 to-fuchsia-600/80 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[170px] flex flex-col justify-between"
+              >
+                <div className="flex items-start justify-between">
+                  <span className="px-3 py-1 rounded-full bg-white/20 text-xs font-extrabold">
+                    課前預習 · 32 張圖卡
+                  </span>
+                  <span className="text-5xl group-hover:scale-110 transition">🃏</span>
+                </div>
+                <div>
+                  <h3 className="text-2xl font-black text-white">單字魔法圖卡屋</h3>
+                  <p className="text-sm text-purple-100 font-medium mt-1">
+                    4 大主題圖文單字短句，搭配爸媽或自己課前輕鬆暖身！
+                  </p>
+                </div>
+              </button>
+
+              {/* Free Offline Kart Toy */}
+              <button
+                type="button"
+                onClick={() => handleEnterMode('kart')}
+                className="group relative overflow-hidden rounded-[2rem] p-6 text-left border-3 border-teal-300/60 shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition cursor-pointer min-h-[170px] flex flex-col justify-between"
+              >
+                <div
+                  className="absolute inset-0 bg-cover bg-center opacity-55 group-hover:scale-105 transition duration-500"
+                  style={{ backgroundImage: 'url(./art/galaxy-track-bg.jpg)' }}
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-indigo-950/90 via-indigo-900/55 to-teal-900/35" />
+                <div className="relative z-10 flex items-start justify-between">
+                  <span className="px-3 py-1 rounded-full bg-teal-500/75 text-xs font-extrabold">
+                    小遊戲 · 免 API 免費玩
+                  </span>
+                  <span className="text-5xl group-hover:scale-110 transition">🏎️</span>
+                </div>
+                <div className="relative z-10">
+                  <h3 className="text-2xl font-black text-white">彩虹星道賽車遊戲</h3>
+                  <p className="text-sm text-teal-100 font-medium mt-1">
+                    跟爸媽或 ChatGPT 唸出加速咒語，點一下看星光賽車衝過終點！
                   </p>
                 </div>
               </button>
@@ -451,7 +398,7 @@ export default function App() {
                           setBreakSecondsLeft(15 * 60);
                           setBreakMode(true);
                         } else {
-                          handleEnterMode(stage.recommendedMode);
+                          handleEnterMode('chatgpt');
                         }
                       }}
                       className={`rounded-2xl p-3 text-left border transition cursor-pointer active:scale-95 ${
@@ -475,6 +422,26 @@ export default function App() {
               </div>
             </section>
           </div>
+        )}
+
+        {mode === 'chatgpt' && (
+          <ChatGptLessonBoard
+            completedLessonIds={completedLessonIds}
+            equippedEmojis={equippedEmojis}
+            onCompleteLesson={(lessonId) =>
+              setCompletedLessonIds((prev) =>
+                prev.includes(lessonId) ? prev : [...prev, lessonId]
+              )
+            }
+            onEarnStars={handleEarnStars}
+            onStartBreak={(prompt) => {
+              setBreakDrawingPrompt(prompt);
+              setBreakSecondsLeft(15 * 60);
+              setBreakMode(true);
+            }}
+            onGoGarage={() => setMode('garage')}
+            onBack={() => setMode('home')}
+          />
         )}
 
         {mode === 'live' && (
@@ -553,7 +520,7 @@ export default function App() {
               {CHARACTERS[character].name}去喝水休息一下囉！
             </h2>
             <p className="text-lg text-purple-100 font-bold">
-              🎨 離線小任務：拿紙和彩色筆畫一個妳最想送給{CHARACTERS[character].name}的「魔法甜點」或「酷萌賽車」，等一下回來用 2 個英文單字介紹它！
+              🎨 離線小任務：{breakDrawingPrompt}
             </p>
           </div>
           <div className="text-5xl md:text-6xl font-black font-mono text-yellow-200 bg-white/10 px-8 py-4 rounded-3xl border-2 border-yellow-200/40">
