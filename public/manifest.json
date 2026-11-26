@@ -1,0 +1,16 @@
+{
+  "name": "星光庫洛英文大冒險 Starlight English Quest",
+  "short_name": "星光英文冒險",
+  "start_url": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#160f36",
+  "theme_color": "#2a1b5c",
+  "icons": [
+    {
+      "src": "./art/kuro-mimi.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}

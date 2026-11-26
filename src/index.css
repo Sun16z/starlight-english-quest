@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@layer base {
+  html,
+  body {
+    font-family: 'Fredoka', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior: none;
+  }
+}
+
+/* Dreamy twinkling stars background */
+@keyframes twinkle {
+  0%, 100% { opacity: 0.35; transform: scale(0.9); }
+  50% { opacity: 1; transform: scale(1.25); }
+}
+
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0px) rotate(0deg); }
+  50% { transform: translateY(-9px) rotate(1.5deg); }
+}
+
+@keyframes bounceJoy {
+  0%, 100% { transform: translateY(0) scale(1); }
+  30% { transform: translateY(-16px) scale(1.06); }
+  60% { transform: translateY(-4px) scale(0.98); }
+  80% { transform: translateY(-10px) scale(1.03); }
+}
+
+@keyframes pulseRing {
+  0% { transform: scale(0.95); opacity: 0.85; }
+  70% { transform: scale(1.38); opacity: 0; }
+  100% { transform: scale(1.38); opacity: 0; }
+}
+
+@keyframes kartZoom {
+  0% { transform: translateX(0) rotate(0deg) scale(1); }
+  35% { transform: translateX(18px) rotate(-5deg) scale(1.12); }
+  100% { transform: translateX(0) rotate(0deg) scale(1); }
+}
+
+@keyframes popIn {
+  0% { opacity: 0; transform: scale(0.8) translateY(10px); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+.animate-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+}
+
+.animate-float {
+  animation: floatSlow 3.8s ease-in-out infinite;
+}
+
+.animate-joy {
+  animation: bounceJoy 0.85s ease-in-out 2;
+}
+
+.animate-pulse-ring {
+  animation: pulseRing 1.4s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+}
+
+.animate-kart-zoom {
+  animation: kartZoom 0.7s ease-out;
+}
+
+.animate-pop-in {
+  animation: popIn 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+.glass-panel {
+  background: rgba(34, 22, 74, 0.72);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 2px solid rgba(216, 180, 254, 0.32);
+}
+
+.glass-card-light {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Custom pretty scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255, 255, 255, 0.06);
+  border-radius: 999px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(216, 180, 254, 0.45);
+  border-radius: 999px;
+}
