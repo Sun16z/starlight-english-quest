@@ -3,6 +3,8 @@ import { X, Award, Calendar, Settings as SettingsIcon, Trash2, Sparkles, Wifi, K
 import type { AppSettings, GameMode, PraiseRecord } from '../types';
 import { WED_FRI_SESSION_STAGES } from '../data/curriculum';
 import { testGeminiApiKey, type ServerHealth } from '../utils/aiClient';
+import { NATURAL_VOICE_OPTIONS } from '../utils/geminiLive';
+import type { LiveVoiceName } from '../types';
 
 interface ParentModalProps {
   isOpen: boolean;
@@ -378,6 +380,32 @@ export const ParentModal: React.FC<ParentModalProps> = ({
                         <option value={2}>Level 2：初階短句（I want / I like 完整句）</option>
                         <option value={3}>Level 3：自由聊天（開放式趣味對話）</option>
                       </select>
+                    </div>
+                  </div>
+
+                  {/* Natural Voice Selection (ChatGPT-style warm tutor voices) */}
+                  <div>
+                    <label className="block text-sm font-bold text-purple-200 mb-1.5">
+                      陪聊姊姊的自然真人音色（非卡通機械音）
+                    </label>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {NATURAL_VOICE_OPTIONS.map((v) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          onClick={() =>
+                            onUpdateSettings({ ...settings, voiceName: v.id as LiveVoiceName })
+                          }
+                          className={`text-left p-3 rounded-2xl border-2 cursor-pointer transition ${
+                            (settings.voiceName || 'Sulafat') === v.id
+                              ? 'bg-pink-500/35 border-yellow-200 text-white'
+                              : 'bg-white/8 border-white/15 text-purple-200 hover:bg-white/15'
+                          }`}
+                        >
+                          <p className="font-extrabold text-sm text-white">{v.label}</p>
+                          <p className="text-[11px] text-purple-200 mt-0.5">{v.desc}</p>
+                        </button>
+                      ))}
                     </div>
                   </div>
 

@@ -251,6 +251,14 @@ app.get('/api/health', (_req, res) => {
   });
 });
 
+// Local LAN convenience endpoint so iPad on home Wi-Fi can connect directly to Gemini 3.8 Live
+app.get('/api/live-key', (_req, res) => {
+  if (!process.env.GEMINI_API_KEY) {
+    return res.status(404).json({ ok: false });
+  }
+  res.json({ ok: true, apiKey: process.env.GEMINI_API_KEY });
+});
+
 app.post('/api/chat', async (req, res) => {
   try {
     const {
@@ -379,6 +387,7 @@ app.post('/api/tts', async (req, res) => {
       text,
       character = 'kuro',
       speed = 'slow',
+      voiceName,
       apiKeyOverride,
     } = req.body || {};
 
@@ -392,7 +401,8 @@ app.post('/api/tts', async (req, res) => {
       return res.json({ ok: true, fallbackToBrowser: true });
     }
 
-    const cacheKey = `${character}:${speed}:${cleanText}`;
+    const voice = String(voiceName || (character === 'stella' ? 'Vindemiatrix' : 'Sulafat'));
+    const cacheKey = `${voice}:${speed}:${cleanText}`;
     const cached = getCachedTts(cacheKey);
     if (cached) {
       return res.json({ ok: true, audioBase64: cached, mimeType: 'audio/wav', cached: true });
@@ -400,16 +410,12 @@ app.post('/api/tts', async (req, res) => {
 
     const paceInstruction =
       speed === 'very_slow'
-        ? 'speaking very slowly, clearly, and gently with crystal-clear pronunciation for an 8-year-old beginner English learner'
+        ? 'speaking slowly, gently, and clearly with calm natural pauses for a 9-year-old beginner English learner'
         : speed === 'slow'
-        ? 'speaking slowly and clearly with warm cheerful energy for a 9-year-old beginner English learner'
-        : 'speaking naturally, clearly, and cheerfully to a 9-year-old child';
+        ? 'speaking calmly, warmly, and clearly at a relaxed conversational pace for a 9-year-old child'
+        : 'speaking naturally, warmly, and clearly like a caring human tutor';
 
-    const voice = character === 'stella' ? 'Aoede' : 'Leda';
-    const style =
-      character === 'stella'
-        ? `warm, dreamy, proud cosmic princess voice, encouraging and kind, ${paceInstruction}`
-        : `bubbly, playful, cute-sweet enthusiastic best friend voice, full of praise and excitement, ${paceInstruction}`;
+    const style = `warm, natural, human big-sister English tutor voice like a friendly live conversation, sincere and gentle, never exaggerated or cartoonish, ${paceInstruction}`;
 
     const ttsClient = new GoogleGenAI({
       apiKey,

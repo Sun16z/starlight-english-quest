@@ -162,24 +162,22 @@ async function callGeminiTtsDirect(
   text: string,
   character: CharacterId,
   speed: VoiceSpeed,
+  voiceName: string,
   apiKey: string
 ): Promise<string | null> {
-  const cacheKey = `${character}:${speed}:${text}`;
+  const voice = voiceName || (character === 'stella' ? 'Vindemiatrix' : 'Sulafat');
+  const cacheKey = `${voice}:${speed}:${text}`;
   const hit = browserTtsCache.get(cacheKey);
   if (hit) return hit;
 
   const paceInstruction =
     speed === 'very_slow'
-      ? 'speaking very slowly, clearly, and gently with crystal-clear pronunciation for an 8-year-old beginner English learner'
+      ? 'speaking slowly, gently, and clearly with calm natural pauses for a 9-year-old beginner English learner'
       : speed === 'slow'
-      ? 'speaking slowly and clearly with warm cheerful energy for a 9-year-old beginner English learner'
-      : 'speaking naturally, clearly, and cheerfully to a 9-year-old child';
+      ? 'speaking calmly, warmly, and clearly at a relaxed conversational pace for a 9-year-old child'
+      : 'speaking naturally, warmly, and clearly like a caring human tutor';
 
-  const voice = character === 'stella' ? 'Aoede' : 'Leda';
-  const style =
-    character === 'stella'
-      ? `warm, dreamy, proud cosmic princess voice, encouraging and kind, ${paceInstruction}`
-      : `bubbly, playful, cute-sweet enthusiastic best friend voice, full of praise and excitement, ${paceInstruction}`;
+  const style = `warm, natural, human big-sister English tutor voice like a friendly live conversation, sincere and gentle, never exaggerated or cartoonish, ${paceInstruction}`;
 
   const res = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method: 'POST',
@@ -349,6 +347,7 @@ export async function speakCharacterLine(
           text,
           character,
           speed: settings.voiceSpeed,
+          voiceName: settings.voiceName,
           apiKeyOverride: settings.customApiKey || undefined,
         }),
       });
@@ -368,7 +367,13 @@ export async function speakCharacterLine(
   const directKey = settings.customApiKey.trim();
   if (directKey) {
     try {
-      const wavBase64 = await callGeminiTtsDirect(text, character, settings.voiceSpeed, directKey);
+      const wavBase64 = await callGeminiTtsDirect(
+        text,
+        character,
+        settings.voiceSpeed,
+        settings.voiceName,
+        directKey
+      );
       if (wavBase64) {
         await playBase64Wav(wavBase64);
         return;

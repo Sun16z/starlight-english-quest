@@ -1,6 +1,10 @@
 export type CharacterId = 'kuro' | 'stella';
 
-export type GameMode = 'home' | 'warmup' | 'cafe' | 'kart' | 'garage';
+export type GameMode = 'home' | 'live' | 'warmup' | 'cafe' | 'kart' | 'garage';
+
+export type LiveSceneMode = 'collab' | 'cafe' | 'kart';
+
+export type LiveVoiceName = 'Sulafat' | 'Vindemiatrix' | 'Despina' | 'Aoede' | 'Achernar';
 
 export type DifficultyLevel = 1 | 2 | 3;
 
@@ -66,6 +70,8 @@ export interface AppSettings {
   level: DifficultyLevel;
   showZhHints: boolean;
   voiceSpeed: VoiceSpeed;
+  voiceName: LiveVoiceName;
+  headphoneMode: boolean;
   useGeminiVoice: boolean;
   demoMode: boolean;
   customApiKey: string;

@@ -189,14 +189,14 @@ export function speakBrowserFallback(
     stopCurrentSpeech();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = 'en-US';
-    utterance.rate = speed === 'very_slow' ? 0.72 : speed === 'slow' ? 0.85 : 0.98;
-    utterance.pitch = character === 'kuro' ? 1.2 : 1.08;
+    utterance.rate = speed === 'very_slow' ? 0.78 : speed === 'slow' ? 0.9 : 1.0;
+    utterance.pitch = 1.0;
 
     const voices = window.speechSynthesis.getVoices();
     const preferredNames =
       character === 'kuro'
-        ? ['Samantha', 'Nicky', 'Zoe', 'Google US English', 'Karen']
-        : ['Karen', 'Tessa', 'Ava', 'Samantha', 'Google US English'];
+        ? ['Ava', 'Zoe', 'Samantha', 'Google US English', 'Karen']
+        : ['Karen', 'Ava', 'Samantha', 'Tessa', 'Google US English'];
     let chosen = voices.find((v) =>
       preferredNames.some((p) => v.name.includes(p)) && v.lang.startsWith('en')
     );

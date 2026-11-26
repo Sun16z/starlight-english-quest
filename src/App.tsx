@@ -1,10 +1,18 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, Sparkles, Volume2, Coffee, Play } from 'lucide-react';
-import type { AppSettings, CharacterId, GameMode, GarageItem, PraiseRecord } from './types';
+import { ShieldCheck, Sparkles, Volume2, Coffee, Play, Phone } from 'lucide-react';
+import type {
+  AppSettings,
+  CharacterId,
+  GameMode,
+  GarageItem,
+  LiveSceneMode,
+  PraiseRecord,
+} from './types';
 import { CHARACTERS, GARAGE_ITEMS, WED_FRI_SESSION_STAGES } from './data/curriculum';
 import { ensureAudioUnlocked, sfx, stopCurrentSpeech } from './utils/audio';
 import { fetchServerHealth, speakCharacterLine, type ServerHealth } from './utils/aiClient';
 import { Starfield } from './components/Starfield';
+import { LiveVoiceRoom } from './components/LiveVoiceRoom';
 import { WarmupMode } from './components/WarmupMode';
 import { CafeMode } from './components/CafeMode';
 import { KartMode } from './components/KartMode';
@@ -32,6 +40,7 @@ function loadJson<T>(key: string, fallback: T): T {
 
 export default function App() {
   const [mode, setMode] = useState<GameMode>('home');
+  const [liveScene, setLiveScene] = useState<LiveSceneMode>('collab');
   const [character, setCharacter] = useState<CharacterId>('kuro');
   const [stars, setStars] = useState<number>(() => loadJson(STORAGE_KEYS.stars, 15));
   const [ownedIds, setOwnedIds] = useState<string[]>(() => loadJson(STORAGE_KEYS.owned, []));
@@ -41,17 +50,20 @@ export default function App() {
   const [completedStageIds, setCompletedStageIds] = useState<string[]>(() =>
     loadJson(STORAGE_KEYS.stages, [])
   );
-  const [settings, setSettings] = useState<AppSettings>(() =>
-    loadJson(STORAGE_KEYS.settings, {
-      childName: 'Little Star',
-      level: 1,
-      showZhHints: true,
-      voiceSpeed: 'slow',
-      useGeminiVoice: true,
-      demoMode: false,
-      customApiKey: '',
-    })
-  );
+  const [settings, setSettings] = useState<AppSettings>(() => {
+    const saved = loadJson<Partial<AppSettings>>(STORAGE_KEYS.settings, {});
+    return {
+      childName: saved.childName || 'Little Star',
+      level: saved.level || 1,
+      showZhHints: saved.showZhHints ?? true,
+      voiceSpeed: saved.voiceSpeed || 'slow',
+      voiceName: saved.voiceName || 'Sulafat',
+      headphoneMode: saved.headphoneMode ?? false,
+      useGeminiVoice: saved.useGeminiVoice ?? true,
+      demoMode: saved.demoMode ?? false,
+      customApiKey: saved.customApiKey || '',
+    };
+  });
 
   const [parentOpen, setParentOpen] = useState(false);
   const [breakMode, setBreakMode] = useState(false);
@@ -276,6 +288,54 @@ export default function App() {
               </div>
             </section>
 
+            {/* Flagship Live Voice Collaboration Hero Card (ChatGPT-Voice Style!) */}
+            <section className="rounded-[2rem] p-5 md:p-6 bg-gradient-to-r from-teal-500/35 via-purple-600/45 to-pink-500/40 border-3 border-teal-200/70 shadow-2xl flex flex-col md:flex-row items-center justify-between gap-4">
+              <div className="space-y-1.5 text-center md:text-left">
+                <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-300 text-slate-950 font-black text-xs">
+                  📞 全新升級 · 像 ChatGPT 進階語音一樣自然聊天！
+                </span>
+                <h3 className="text-2xl md:text-3xl font-black text-white">
+                  星光即時語音協作通話（免一直按按鈕！）
+                </h3>
+                <p className="text-sm md:text-base text-purple-100 font-medium">
+                  自然溫柔真人大姊姊聲線・即時秒回雙向聊・一邊聊天一邊變出甜點或衝刺銀河賽車！
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center md:justify-end gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLiveScene('collab');
+                    handleEnterMode('live');
+                  }}
+                  className="flex items-center gap-2 px-5 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-400 via-teal-400 to-cyan-400 text-slate-950 font-black text-base shadow-xl hover:scale-105 active:scale-95 transition cursor-pointer"
+                >
+                  <Phone className="w-5 h-5" />
+                  自由聊＆編故事 ✨
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLiveScene('cafe');
+                    handleEnterMode('live');
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl bg-pink-500/80 hover:bg-pink-500 border border-pink-200/70 text-white font-black text-sm md:text-base shadow-lg active:scale-95 transition cursor-pointer"
+                >
+                  🧁 甜點屋通話
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setLiveScene('kart');
+                    handleEnterMode('live');
+                  }}
+                  className="flex items-center gap-1.5 px-4 py-3.5 rounded-2xl bg-indigo-500/80 hover:bg-indigo-500 border border-teal-200/70 text-white font-black text-sm md:text-base shadow-lg active:scale-95 transition cursor-pointer"
+                >
+                  🏎️ 賽車通話
+                </button>
+              </div>
+            </section>
+
             {/* 4 Big iPad Game Mode Cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-5">
               {/* Mode 1: Warm-up */}
@@ -415,6 +475,20 @@ export default function App() {
               </div>
             </section>
           </div>
+        )}
+
+        {mode === 'live' && (
+          <LiveVoiceRoom
+            character={character}
+            initialScene={liveScene}
+            settings={settings}
+            onUpdateSettings={setSettings}
+            equippedEmojis={equippedEmojis}
+            onEarnStars={handleEarnStars}
+            onOpenParentSettings={() => setParentOpen(true)}
+            onGoGarage={() => setMode('garage')}
+            onBack={() => setMode('home')}
+          />
         )}
 
         {mode === 'warmup' && (
